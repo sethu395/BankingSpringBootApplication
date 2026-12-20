@@ -39,9 +39,21 @@ node{
 		echo "Image push complete"
         } 
     }    
-	stage('Ansible Playbook Execution'){
-			sh "export ANSIBLE_HOST_KEY_CHECKING=False && ansible-playbook -i inventory.yaml containerDeploy.yaml -e httpPort=$httpPort -e containerName=$containerName -e dockerImageTag=$dockerHubUser/$containerName:$tag -e key_pair_path=/var/lib/jenkins/server.pem --become" 
-	}
+	stage('Ansible Playbook Execution') {
+    steps {
+        sh '''
+            export ANSIBLE_HOST_KEY_CHECKING=False
+
+            ansible-playbook -i inventory.yaml containerDeploy.yaml \
+            --private-key /var/lib/jenkins/server.pem \
+            -u ubuntu \
+            -e httpPort=8989 \
+            -e containerName=bankingapp \
+            -e dockerImageTag=sethu395/bankingapp:3.0 \
+            --become
+        '''
+    }
+}
 }
 
 
